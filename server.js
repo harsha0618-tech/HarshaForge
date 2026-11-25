@@ -17,7 +17,9 @@ const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT = 5;
 
 function readText(value) {
-  return typeof value === "string" ? value.normalize("NFC").replace(/\s+/g, " ").trim() : "";
+  return typeof value === "string"
+    ? value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").normalize("NFC").replace(/\s+/g, " ").trim()
+    : "";
 }
 
 function buildTransport(config) {
@@ -47,6 +49,13 @@ function createApp(options) {
       .split(",").map(function (origin) { return origin.trim(); }).filter(Boolean)
   );
   const rateLimits = new Map();
+  const sweepTimer = setInterval(function () {
+    const now = Date.now();
+    rateLimits.forEach(function (limit, key) {
+      if (limit.resetAt <= now) rateLimits.delete(key);
+    });
+  }, RATE_WINDOW_MS);
+  if (sweepTimer.unref) sweepTimer.unref();
   const app = express();
 
   app.disable("x-powered-by");
@@ -58,7 +67,31 @@ function createApp(options) {
       return res.redirect(301, "https://" + canonicalHost + req.originalUrl);
     });
   }
-  app.use(helmet());
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com"],
+        imgSrc: ["'self'", "data:"],
+        connectSrc: ["'self'"],
+        formAction: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+        upgradeInsecureRequests: []
+      }
+    },
+    hsts: { maxAge: 63072000, includeSubDomains: true, preload: false },
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" }
+  }));
+  app.use(function (req, res, next) {
+    res.setHeader("Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), " +
+      "magnetometer=(), gyroscope=(), accelerometer=(), midi=(), interest-cohort=()");
+    next();
+  });
   app.use(compression());
 
   app.use("/api", function (req, res, next) {
@@ -112,7 +145,7 @@ function createApp(options) {
     const need = readText(body.need);
     const budget = readText(body.budget);
     const message = typeof body.message === "string"
-      ? body.message.replace(/\r\n?/g, "\n").normalize("NFC").trim()
+      ? body.message.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/\r\n?/g, "\n").normalize("NFC").trim()
       : "";
     const errors = {};
 
@@ -195,6 +228,10 @@ function createApp(options) {
       return res.status(error.status || 500).json({ ok: false, message: "The request could not be processed." });
     }
     console.error("Site request failed:", error.status || error.name || "unknown error");
+    if (options.serveStatic !== false && error.status === 403) {
+      return res.status(403).sendFile(path.join(SITE_ROOT, "403.html"));
+    }
+    if (options.serveStatic !== false) return res.status(error.status || 500).sendFile(path.join(SITE_ROOT, "500.html"));
     return res.status(error.status || 500).send("The request could not be processed.");
   });
 

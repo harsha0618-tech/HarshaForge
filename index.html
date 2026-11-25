@@ -94,7 +94,7 @@
           <li><a class="nav__link" href="work.html">Work</a></li>
           <li><a class="nav__link" href="about.html">About</a></li>
           <li><a class="nav__link" href="process.html">Process</a></li>
-          <li class="nav__item--cta"><a class="btn btn--sm" href="contact.html">Contact</a></li>
+          <li class="nav__item--cta"><a class="btn btn--sm" href="contact.html">Free consultation</a></li>
         </ul>
       </nav>
     </div>
@@ -106,45 +106,59 @@
     <!-- HERO ================================================================= -->
     <section class="hero container" aria-label="Introduction">
       <div class="hero__copy">
-        <div class="hero__identity">
-          <p class="hero__brand-name">HarshaForge</p>
-          <p class="hero__brand-subtitle">Digital Solutions</p>
-        </div>
-        <h1 class="text-metallic">Smart systems.<br> Simple access.<br> Real savings.</h1>
+        <p class="hero__eyebrow">Taking on a limited number of new projects</p>
+        <h1><span>Smart systems.</span> <span>Simple access.</span> <span class="hero__accent">Real savings.</span></h1>
         <p class="section__lead mt-3">
           Still running your business on spreadsheets, manual invoices, and scattered tools?
-          We build custom software that automates the repetitive work — so your team gets its time back.
+          We build custom software that automates the repetitive work, so your team gets its time back.
         </p>
         <div class="cluster mt-4">
-          <a class="btn" href="contact.html">Book a consultation</a>
+          <a class="btn" href="contact.html">Book a consultation
+            <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </a>
           <a class="btn btn--secondary" href="services.html">See services</a>
         </div>
+        <p class="hero__note">Free and no obligation. We usually reply within two working days.</p>
       </div>
 
       <div class="hero__media">
-        <div class="ui-mock" aria-hidden="true">
+        <figure class="ui-mock" aria-label="Concept dashboard using sample data">
           <div class="ui-mock__bar">
             <span class="ui-mock__dot"></span><span class="ui-mock__dot"></span><span class="ui-mock__dot"></span>
+            <span class="label-tag label-tag--concept ui-mock__badge">Concept · sample data</span>
           </div>
-          <div class="ui-mock__body">
-            <div class="ui-mock__side">
-              <span style="width:60%"></span><span style="width:80%"></span>
-              <span style="width:40%"></span><span style="width:70%"></span>
+          <div class="ui-mock__main">
+            <div class="ui-mock__tabs" id="mock-tabs" role="group" aria-label="Choose a sample view" hidden>
+              <button class="ui-mock__tab" type="button" data-mock-tab="orders" aria-pressed="true">Orders</button>
+              <button class="ui-mock__tab" type="button" data-mock-tab="stock" aria-pressed="false">Stock</button>
+              <button class="ui-mock__tab" type="button" data-mock-tab="payments" aria-pressed="false">Payments</button>
             </div>
-            <div class="ui-mock__main">
-              <div class="ui-mock__stats">
-                <div class="ui-mock__stat"><strong>Orders</strong><small>Open work</small></div>
-                <div class="ui-mock__stat"><strong>Stock</strong><small>Current status</small></div>
-                <div class="ui-mock__stat"><strong>Reports</strong><small>Weekly view</small></div>
-              </div>
-              <div class="ui-mock__chart">
-                <i style="height:40%"></i><i style="height:65%"></i><i style="height:45%"></i>
-                <i style="height:80%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:70%"></i>
-              </div>
+            <div class="ui-mock__panel" data-mock-panel="orders">
+              <p class="ui-mock__summary"><strong>12</strong>open orders today</p>
+              <ul class="ui-mock__rows" role="list">
+                <li><span>Order #1042</span><span class="ui-mock__pill">Packed</span><span>₹12,400</span></li>
+                <li><span>Order #1041</span><span class="ui-mock__pill">Invoiced</span><span>₹8,150</span></li>
+                <li><span>Order #1040</span><span class="ui-mock__pill ui-mock__pill--warn">Unpaid</span><span>₹21,900</span></li>
+              </ul>
+            </div>
+            <div class="ui-mock__panel" data-mock-panel="stock" hidden>
+              <p class="ui-mock__summary"><strong>3</strong>items running low</p>
+              <ul class="ui-mock__rows" role="list">
+                <li><span>Item A</span><span class="ui-mock__pill ui-mock__pill--warn">Low</span><span>4 left</span></li>
+                <li><span>Item B</span><span class="ui-mock__pill ui-mock__pill--warn">Low</span><span>7 left</span></li>
+                <li><span>Item C</span><span class="ui-mock__pill">In stock</span><span>86 left</span></li>
+              </ul>
+            </div>
+            <div class="ui-mock__panel" data-mock-panel="payments" hidden>
+              <p class="ui-mock__summary"><strong>₹42,300</strong>outstanding</p>
+              <ul class="ui-mock__rows" role="list">
+                <li><span>Invoice #318</span><span class="ui-mock__pill ui-mock__pill--warn">Overdue</span><span>₹21,900</span></li>
+                <li><span>Invoice #321</span><span class="ui-mock__pill">Due soon</span><span>₹12,400</span></li>
+                <li><span>Invoice #322</span><span class="ui-mock__pill">Paid</span><span>₹8,150</span></li>
+              </ul>
             </div>
           </div>
-        </div>
-        <p class="hero__caption text-muted">Example dashboard — illustrative only</p>
+        </figure>
       </div>
     </section>
 
@@ -152,7 +166,7 @@
     <section class="section section--alt" aria-labelledby="proof-title">
       <div class="container">
         <h2 class="visually-hidden" id="proof-title">Why businesses work with HarshaForge</h2>
-        <div class="proof-strip reveal">
+        <div class="proof-strip reveal" data-stagger>
           <span class="proof-item">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.5 13.5 4 10l1.4-1.4L7.5 10.7l7.1-7.1L16 5z"/></svg>
             Direct access to the person building your system
@@ -167,7 +181,7 @@
           </span>
           <span class="proof-item">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.5 13.5 4 10l1.4-1.4L7.5 10.7l7.1-7.1L16 5z"/></svg>
-            Currently taking on a limited number of new projects
+            Plain-language updates, no jargon
           </span>
         </div>
       </div>
@@ -175,39 +189,31 @@
 
     <!-- WHAT WE DO ============================================================ -->
     <section class="section" aria-labelledby="what-we-do-title">
-      <div class="container">
-        <div class="section__head reveal">
+      <div class="container split">
+        <div class="split__intro reveal">
           <p class="section__eyebrow">What we do</p>
           <h2 class="section__title" id="what-we-do-title">Built around the problems that cost you time</h2>
-          <p class="section__lead">Four ways we typically start working with a business — not a tech-stack menu, an outcome menu.</p>
+          <p class="section__lead">Four ways we typically start working with a business. An outcome menu, not a tech-stack menu.</p>
+          <a class="btn btn--secondary mt-3" href="services.html">All services</a>
         </div>
-
-        <div class="grid grid--auto">
-          <article class="card">
-            <span class="card__tag">Time</span>
-            <h3 class="card__title">Automate manual processes</h3>
-            <p>Replace repeated spreadsheet and paperwork steps with a system that runs on its own.</p>
-           <a class="card__link" href="automation.html">Learn more →</a>
-          </article>
-          <article class="card">
-            <span class="card__tag">Systems</span>
-            <h3 class="card__title">Custom management systems</h3>
-            <p>Software shaped around how your business already works, not the other way around.</p>
-            <a class="card__link" href="management-systems.html">Learn more →</a>
-          </article>
-          <article class="card">
-            <span class="card__tag">Cost</span>
-            <h3 class="card__title">Billing &amp; inventory automation</h3>
-            <p>Fewer errors, fewer hours reconciling, clearer numbers at month end.</p>
-           <a class="card__link" href="billing-inventory.html">Learn more →</a>
-          </article>
-          <article class="card">
-            <span class="card__tag">Access</span>
-            <h3 class="card__title">Internal tools &amp; dashboards</h3>
-            <p>One place for your team to see what matters — no training manual required.</p>
-           <a class="card__link" href="internal-tools.html">Learn more →</a>
-          </article>
-        </div>
+        <ul class="feature-list" role="list" data-stagger>
+          <li><a class="feature-list__item" href="automation.html">
+            <span class="feature-list__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M18 2v4h-4M6 22v-4h4"/></svg></span>
+            <span><span class="feature-list__tag">Time</span><span class="feature-list__title">Automate manual processes</span><span class="feature-list__text">Replace repeated spreadsheet and paperwork steps with a system that runs on its own.</span></span>
+            <span class="feature-list__arrow" aria-hidden="true">→</span></a></li>
+          <li><a class="feature-list__item" href="management-systems.html">
+            <span class="feature-list__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span>
+            <span><span class="feature-list__tag">Systems</span><span class="feature-list__title">Custom management systems</span><span class="feature-list__text">Software shaped around how your business already works, not the other way around.</span></span>
+            <span class="feature-list__arrow" aria-hidden="true">→</span></a></li>
+          <li><a class="feature-list__item" href="billing-inventory.html">
+            <span class="feature-list__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>
+            <span><span class="feature-list__tag">Cost</span><span class="feature-list__title">Billing &amp; inventory automation</span><span class="feature-list__text">Fewer errors, fewer hours reconciling, clearer numbers at month end.</span></span>
+            <span class="feature-list__arrow" aria-hidden="true">→</span></a></li>
+          <li><a class="feature-list__item" href="internal-tools.html">
+            <span class="feature-list__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></span>
+            <span><span class="feature-list__tag">Access</span><span class="feature-list__title">Internal tools &amp; dashboards</span><span class="feature-list__text">One place for your team to see what matters, no training manual required.</span></span>
+            <span class="feature-list__arrow" aria-hidden="true">→</span></a></li>
+        </ul>
       </div>
     </section>
 
@@ -220,14 +226,24 @@
           <p class="section__lead">We are a young studio and only show real, delivered projects.</p>
         </div>
 
-        <div class="grid grid--3 featured-work__grid">
-          <article class="card featured-work-card">
-            <span class="label-tag label-tag--real" style="align-self:flex-start;">Real Client Project</span>
-            <h3 class="card__title">MCR Dental Hospital</h3>
-            <p>A landing page for a dental clinic.</p>
-            <a class="card__link" href="https://www.mcrdentalhospital.com" target="_blank" rel="noopener noreferrer">Visit the live site<span class="visually-hidden"> (opens in a new tab)</span> →</a>
-          </article>
-        </div>
+        <article class="case-feature reveal">
+          <div>
+            <div class="work-card__tags">
+              <span class="label-tag label-tag--real">Real Client Project</span>
+              <span class="card__tag">Website</span>
+            </div>
+            <h3 class="card__title mt-2">MCR Dental Hospital</h3>
+            <p class="mt-1">A landing page that presents the clinic online and gives patients a clear place to find out about it.</p>
+            <a class="card__link mt-2" style="display:inline-block" href="https://www.mcrdentalhospital.com" target="_blank" rel="noopener noreferrer">Visit the live site<span class="visually-hidden"> (opens in a new tab)</span> →</a>
+          </div>
+          <div class="case-feature__shot">
+            <div class="ui-mock__bar" aria-hidden="true"><span class="ui-mock__dot"></span><span class="ui-mock__dot"></span><span class="ui-mock__dot"></span></div>
+            <div class="case-feature__placeholder" role="img" aria-label="MCR Dental Hospital website preview">
+              <strong>MCR Dental Hospital</strong>
+              <span>Clinic website</span>
+            </div>
+          </div>
+        </article>
         <p class="mt-4"><a class="card__link" href="work.html">See all work →</a></p>
       </div>
     </section>
@@ -240,7 +256,7 @@
           <h2 class="section__title" id="why-title">What's different about working with us</h2>
         </div>
 
-        <div class="diff-grid reveal">
+        <div class="diff-grid reveal" data-stagger>
           <div class="diff-item">
             <span class="diff-item__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM4 21a8 8 0 0 1 16 0"/></svg>
@@ -289,7 +305,7 @@
           <h2 class="section__title" id="process-title">Six steps, start to support</h2>
         </div>
 
-        <div class="timeline reveal">
+        <div class="timeline reveal" data-stagger>
           <div class="timeline__step">
             <span class="timeline__num">1</span>
             <div><p class="timeline__label">Discover</p><p class="timeline__desc">We learn your actual workflow.</p></div>
@@ -323,27 +339,27 @@
     <section class="section" aria-labelledby="note-title">
       <div class="container">
         <h2 class="visually-hidden" id="note-title">Where we are right now</h2>
-        <div class="note-card reveal">
-          <p>
-            We're a young studio and we're honest about it: we don't have a client logo wall yet.
-            What we do have is bandwidth — we're currently taking on a limited number of select
-            projects, which means the business we work with gets our full attention, not a slice
-            of a queue. Ask us directly about recent work during your consultation.
-          </p>
+        <div class="note-card note-card--person reveal">
+          <span class="person__avatar" aria-hidden="true">H</span>
+          <div>
+            <p>We're a young studio and we're honest about it: we don't have a client logo wall yet. What we do have is bandwidth. We take on a limited number of select projects, so the business we work with gets our full attention, not a slice of a queue. Ask us directly about recent work during your consultation.</p>
+            <p class="note-card__sig"><strong>Harsha</strong> · Founder and lead builder</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- FINAL CTA =============================================================== -->
-    <section class="section section--alt" aria-labelledby="cta-title">
+    <section class="section section--cta" aria-labelledby="cta-title">
       <div class="container text-center reveal">
         <h2 id="cta-title">Ready to simplify how your business runs?</h2>
-        <p class="section__lead" style="margin-inline:auto;">
+        <p class="section__lead mx-auto">
           Tell us what's eating your time. We'll tell you honestly whether custom software is the right answer.
         </p>
-        <div class="cluster mt-4" style="justify-content:center;">
+        <div class="cluster mt-4 justify-center">
           <a class="btn" href="contact.html">Book a consultation</a>
         </div>
+        <p class="hero__note">Free and no obligation. We usually reply within two working days.</p>
       </div>
     </section>
 

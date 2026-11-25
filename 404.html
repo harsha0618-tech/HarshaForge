@@ -41,7 +41,7 @@
           <li><a class="nav__link" href="work.html">Work</a></li>
           <li><a class="nav__link" href="about.html">About</a></li>
           <li><a class="nav__link" href="process.html">Process</a></li>
-          <li class="nav__item--cta"><a class="btn btn--sm" href="contact.html">Contact</a></li>
+          <li class="nav__item--cta"><a class="btn btn--sm" href="contact.html">Free consultation</a></li>
         </ul>
       </nav>
     </div>
@@ -120,51 +120,5 @@
     </div>
   </footer>
 
-  <script>
-  (function () {
-    "use strict";
-    var PAGES = [
-      { title: "Home", href: "index.html", desc: "Overview of HarshaForge." },
-      { title: "Services", href: "services.html", desc: "What we build, by business outcome." },
-      { title: "Work", href: "work.html", desc: "Case studies and concept builds." },
-      { title: "About", href: "about.html", desc: "Studio story and direct access." },
-      { title: "Process", href: "process.html", desc: "Discover, design, build, test, launch, support." },
-      { title: "Pricing", href: "pricing.html", desc: "Engagement models and FAQ." },
-      { title: "Contact", href: "contact.html", desc: "Book a consultation." },
-      { title: "Automation", href: "automation.html", desc: "Automate manual processes." },
-      { title: "Management systems", href: "management-systems.html", desc: "Custom management systems." },
-      { title: "Billing and inventory", href: "billing-inventory.html", desc: "Billing and inventory automation." },
-      { title: "Internal tools", href: "internal-tools.html", desc: "Internal tools and dashboards." },
-      { title: "Privacy policy", href: "privacy.html", desc: "" },
-      { title: "Terms of service", href: "terms.html", desc: "" }
-    ];
-    var input = document.getElementById("error-search");
-    var list = document.getElementById("error-search-results");
-    if (!input || !list) return;
-    input.addEventListener("input", function () {
-      var q = input.value.trim().toLowerCase();
-      while (list.firstChild) list.removeChild(list.firstChild);
-      if (!q) { list.hidden = true; return; }
-      var matches = PAGES.filter(function (p) {
-        return p.title.toLowerCase().indexOf(q) > -1 || p.desc.toLowerCase().indexOf(q) > -1;
-      }).slice(0, 6);
-      if (!matches.length) {
-        var li = document.createElement("li");
-        li.textContent = "No matching pages. Try the links below, or contact us.";
-        list.appendChild(li);
-      } else {
-        matches.forEach(function (p) {
-          var li = document.createElement("li");
-          var a = document.createElement("a");
-          a.href = p.href;
-          a.textContent = p.title;
-          li.appendChild(a);
-          list.appendChild(li);
-        });
-      }
-      list.hidden = false;
-    });
-  })();
-  </script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var MOBILE_MAX = 599;
+  var MOBILE_MAX = 767;
 
   /* ---- Mobile navigation ---- */
   var toggle = document.querySelector(".nav-toggle");
@@ -44,6 +44,73 @@
   var yr = document.getElementById("year");
   if (yr) yr.textContent = new Date().getFullYear();
 
+  /* ---- Header shadow once scrolled ---- */
+  var siteHeader = document.querySelector(".site-header");
+  if (siteHeader) {
+    var onScroll = function () { siteHeader.classList.toggle("is-scrolled", window.scrollY > 8); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  /* ---- Hero concept dashboard tabs ---- */
+  var mockTabs = document.querySelectorAll("[data-mock-tab]");
+  if (mockTabs.length) {
+    var mockPanels = document.querySelectorAll("[data-mock-panel]");
+    var mockTabBar = document.getElementById("mock-tabs");
+    if (mockTabBar) mockTabBar.hidden = false;
+    mockTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var key = tab.getAttribute("data-mock-tab");
+        mockTabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === tab)); });
+        mockPanels.forEach(function (p) { p.hidden = p.getAttribute("data-mock-panel") !== key; });
+      });
+    });
+  }
+
+  /* ---- 404 search and 500 retry ---- */
+  var errorSearch = document.getElementById("error-search");
+  var errorResults = document.getElementById("error-search-results");
+  if (errorSearch && errorResults) {
+    var pages = [
+      ["Home", "index.html", "Smart systems. Simple access. Real savings."],
+      ["Services", "services.html", "Custom software and automation."],
+      ["Work", "work.html", "Real projects and delivered work."],
+      ["About", "about.html", "Studio story and direct access."],
+      ["Process", "process.html", "Discover, design, build, test, launch, support."],
+      ["Pricing", "pricing.html", "Engagement models and FAQ."],
+      ["Contact", "contact.html", "Book a consultation."],
+      ["Automation", "automation.html", "Automate manual processes."],
+      ["Management systems", "management-systems.html", "Custom management systems."],
+      ["Billing and inventory", "billing-inventory.html", "Billing and inventory automation."],
+      ["Internal tools", "internal-tools.html", "Internal tools and dashboards."]
+    ];
+    errorSearch.addEventListener("input", function () {
+      var q = errorSearch.value.trim().toLowerCase();
+      while (errorResults.firstChild) errorResults.removeChild(errorResults.firstChild);
+      if (!q) { errorResults.hidden = true; return; }
+      var matches = pages.filter(function (page) {
+        return page[0].toLowerCase().indexOf(q) > -1 || page[2].toLowerCase().indexOf(q) > -1;
+      }).slice(0, 6);
+      if (!matches.length) {
+        var empty = document.createElement("li");
+        empty.textContent = "No matching pages. Try the links below, or contact us.";
+        errorResults.appendChild(empty);
+      } else {
+        matches.forEach(function (page) {
+          var item = document.createElement("li");
+          var link = document.createElement("a");
+          link.href = page[1];
+          link.textContent = page[0];
+          item.appendChild(link);
+          errorResults.appendChild(item);
+        });
+      }
+      errorResults.hidden = false;
+    });
+  }
+  var errorRetry = document.getElementById("error-retry");
+  if (errorRetry) errorRetry.addEventListener("click", function () { window.location.reload(); });
+
   /* ---- Button loading state (used by forms in Phase 8) ---- */
   window.HF = window.HF || {};
   window.HF.setLoading = function (btn, on) {
@@ -52,7 +119,23 @@
     btn.disabled = on;
     btn.setAttribute("aria-busy", String(on));
   };
-    /* ---- Scroll reveal (skipped for reduced motion / old browsers) ---- */
+  /* ---- Scroll reveal with optional stagger ---- */
+  document.querySelectorAll("[data-stagger]").forEach(function (group) {
+    Array.prototype.forEach.call(group.children, function (child, i) {
+      child.classList.add("reveal");
+      child.style.setProperty("--d", i * 70 + "ms");
+    });
+  });
+
+  function settle(el) {
+    el.addEventListener("transitionend", function done(e) {
+      if (e.target !== el || e.propertyName !== "opacity") return;
+      el.removeEventListener("transitionend", done);
+      el.classList.remove("reveal", "is-visible");
+      el.style.removeProperty("--d");
+    });
+  }
+
   var revealEls = document.querySelectorAll(".reveal");
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!("IntersectionObserver" in window) || reduceMotion) {
@@ -60,7 +143,11 @@
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add("is-visible"); io.unobserve(entry.target); }
+        if (entry.isIntersecting) {
+          settle(entry.target);
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     revealEls.forEach(function (el) { io.observe(el); });
