@@ -245,11 +245,13 @@ function createApp(options) {
   return app;
 }
 
+const app = createApp();
+
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  createApp().listen(port, function () {
+  app.listen(port, function () {
     console.log("HarshaForge is listening on port " + port + ".");
   });
 }
 
-module.exports = { createApp: createApp };
+module.exports = app;
