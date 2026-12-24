@@ -12,6 +12,12 @@ dotenv.config({ path: path.join(SITE_ROOT, ".env") });
 
 const EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 const PHONE_RE = /^[0-9+()\-\s]{7,20}$/;
+const SERVICES = {
+  "automating-processes": "Automating processes",
+  "inventory-billing": "Inventory and billing management",
+  "custom-software": "Custom software systems",
+  websites: "Websites"
+};
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT = 5;
 
@@ -142,6 +148,7 @@ function createApp(options) {
     const email = readText(body.email);
     const phone = readText(body.phone);
     const company = readText(body.company);
+    const service = readText(body.service);
     const message = typeof body.message === "string"
       ? body.message.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/\r\n?/g, "\n").normalize("NFC").trim()
       : "";
@@ -158,6 +165,7 @@ function createApp(options) {
     }
     if (!company) errors.company = "Please enter your company or business name.";
     else if (company.length > 120) errors.company = "Please keep the company name under 120 characters.";
+    if (!Object.prototype.hasOwnProperty.call(SERVICES, service)) errors.service = "Please select a valid service.";
     if (message.length > 2000) errors.message = "Please keep your message under 2000 characters.";
 
     if (Object.keys(errors).length) return res.status(422).json({ ok: false, errors: errors });
@@ -175,6 +183,7 @@ function createApp(options) {
       "Name: " + name,
       contactLines.join("\n"),
       "Company: " + company,
+      "Service: " + SERVICES[service],
       "",
       "Message:",
       message || "(No additional details provided.)"

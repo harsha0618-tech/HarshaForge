@@ -272,7 +272,7 @@
     var MSG_MAX = 1000;
     var EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
     var PHONE_RE = /^[0-9+()\-\s]{7,20}$/;
-    var KEYS = ["name", "email", "phone", "company", "message"];
+    var KEYS = ["name", "email", "phone", "company", "service", "message"];
 
     var inputs = {};
     var slots = {};
@@ -330,6 +330,13 @@
       company: function (v) {
         if (!v) return "Please enter your company or business name. If you work for yourself, your own name is fine.";
         if (v.length > 120) return "Please keep the company name under 120 characters.";
+        return "";
+      },
+      service: function (v) {
+        if (!v) return "Please select a service.";
+        if (["automating-processes", "inventory-billing", "custom-software", "websites"].indexOf(v) === -1) {
+          return "Please select a valid service.";
+        }
         return "";
       },
       message: function (v) {
@@ -497,6 +504,7 @@
         email: read("email"),
         phone: read("phone"),
         company: read("company"),
+        service: read("service"),
         message: read("message"),
         reference_code: trap ? trap.value : ""
       });

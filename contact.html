@@ -120,7 +120,7 @@
                 </div>
 
                 <div class="field">
-                  <label class="field__label" for="cf-email">Email <span class="field__optional">(email or phone required)</span></label>
+                  <label class="field__label" for="cf-email">Email <span class="field__optional">(email required)</span></label>
                   <input class="field__input" id="cf-email" name="email" type="email"
                          inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"
                          maxlength="254"
@@ -130,7 +130,7 @@
                 </div>
 
                 <div class="field">
-                  <label class="field__label" for="cf-phone">Phone <span class="field__optional">(email or phone required)</span></label>
+                  <label class="field__label" for="cf-phone">Phone <span class="field__optional">(phone required)</span></label>
                   <input class="field__input" id="cf-phone" name="phone" type="tel"
                          inputmode="tel" autocomplete="tel" maxlength="20"
                          aria-describedby="cf-phone-hint cf-phone-error">
@@ -147,14 +147,27 @@
                   <p class="field__error" id="cf-company-error" aria-live="polite"></p>
                 </div>
 
+                <div class="field">
+                  <label class="field__label" for="cf-service">Which service are you interested in?</label>
+                  <select class="field__select" id="cf-service" name="service" required
+                          aria-describedby="cf-service-error">
+                    <option value="">Select a service</option>
+                    <option value="automating-processes">Automating processes</option>
+                    <option value="inventory-billing">Inventory and billing management</option>
+                    <option value="custom-software">Custom software systems</option>
+                    <option value="websites">Websites</option>
+                  </select>
+                  <p class="field__error" id="cf-service-error" aria-live="polite"></p>
+                </div>
+
                 <div class="field field--full">
-                  <label class="field__label" for="cf-message">Anything on your mind? <span class="field__optional">(optional)</span></label>
+                  <label class="field__label" for="cf-message">Anything else on your mind? <span class="field__optional">(optional)</span></label>
                   <textarea class="field__textarea" id="cf-message" name="message" rows="3"
                             maxlength="1000"
                             aria-describedby="cf-message-hint cf-message-error"></textarea>
                   <div class="field__meta">
                     <p class="field__hint" id="cf-message-hint">Share anything that would help us understand your project.</p>
-                    <p class="field__counter" id="cf-message-count" aria-hidden="true">0 / 1000</p>
+                    <p class="field__counter" id="cf-message-count" aria-hidden="true"></p>
                   </div>
                   <p class="field__error" id="cf-message-error" aria-live="polite"></p>
                 </div>

@@ -12,6 +12,7 @@ const validPayload = {
   email: "person@example.com",
   phone: "",
   company: "Example Studio",
+  service: "automating-processes",
   message: "",
   reference_code: ""
 };
@@ -56,6 +57,7 @@ test("sends a valid contact enquiry by email", async function () {
     assert.equal(sent[0].replyTo.address, validPayload.email);
     assert.equal(sent[0].subject, "Harsha User has booked a consultation");
     assert.match(sent[0].text, /^Harsha User has booked a consultation\./);
+    assert.match(sent[0].text, /Service: Automating processes/);
     assert.match(sent[0].text, /\(No additional details provided\.\)/);
   });
 });
@@ -77,6 +79,28 @@ test("rejects invalid enquiries with field errors", async function () {
     assert.equal(response.status, 422);
     assert.ok(result.errors.email);
     assert.ok(result.errors.message);
+    assert.equal(sendCount, 0);
+  });
+});
+
+test("requires a supported service selection", async function () {
+  let sendCount = 0;
+  const app = createTestApp({
+    sendMail: async function () { sendCount++; }
+  });
+
+  await withServer(app, async function (baseUrl) {
+    for (const service of ["", "not-a-service"]) {
+      const response = await fetch(baseUrl + "/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...validPayload, service: service })
+      });
+      const result = await response.json();
+
+      assert.equal(response.status, 422);
+      assert.ok(result.errors.service);
+    }
     assert.equal(sendCount, 0);
   });
 });
