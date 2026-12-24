@@ -264,20 +264,15 @@
       }
     });
   });
-    /* ---- Contact form (Phase 8) ----
-     Client-side checks mirror the server rules, but the server is the real
-     gate. Anything typed by the visitor, or sent back by the server, is only
-     ever written with textContent, never innerHTML.                        */
+  /* ---- Contact form (Phase 8) ---- */
   var contactForm = document.getElementById("contact-form");
   if (contactForm) {
     var ENDPOINT = contactForm.getAttribute("data-endpoint") || "/api/contact";
     var TIMEOUT_MS = 15000;
-    var MSG_MIN = 20;
-    var MSG_MAX = 2000;
+    var MSG_MAX = 1000;
     var EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
-    var NEEDS = ["automation", "systems", "billing", "dashboards", "other"];
-    var BUDGETS = ["not-sure", "under-50k", "50k-150k", "150k-500k", "500k-plus"];
-    var KEYS = ["name", "email", "company", "need", "budget", "message"];
+    var PHONE_RE = /^[0-9+()\-\s]{7,20}$/;
+    var KEYS = ["name", "email", "phone", "company", "message"];
 
     var inputs = {};
     var slots = {};
@@ -303,14 +298,18 @@
     var NETWORK_MSG = "We could not reach the server. Check your connection and try again.";
     var LIMIT_MSG = "You have sent several messages in a short time. Please wait a while before trying again.";
 
-    /* Read a field the same way the server will: trimmed, whitespace tidied */
     function read(key) {
       var v = inputs[key].value;
       if (key === "message") return v.replace(/\r\n?/g, "\n").trim();
       return v.replace(/\s+/g, " ").trim();
     }
 
-    /* One rule per field. Each returns "" when fine, or a specific message. */
+    function contactMethodError(which) {
+      var otherKey = which === "email" ? "phone" : "email";
+      if (read(otherKey)) return "";
+      return "Please provide your email or phone number so we can reach you.";
+    }
+
     var rules = {
       name: function (v) {
         if (!v) return "Please enter your name.";
@@ -319,8 +318,13 @@
         return "";
       },
       email: function (v) {
-        if (!v) return "Please enter your email address so we know where to reply.";
+        if (!v) return contactMethodError("email");
         if (v.length > 254 || !EMAIL_RE.test(v)) return "That email looks invalid. Check for a missing @ or domain, for example name@company.com.";
+        return "";
+      },
+      phone: function (v) {
+        if (!v) return contactMethodError("phone");
+        if (!PHONE_RE.test(v)) return "That phone number looks invalid. Use digits, spaces, + or - only.";
         return "";
       },
       company: function (v) {
@@ -328,15 +332,7 @@
         if (v.length > 120) return "Please keep the company name under 120 characters.";
         return "";
       },
-      need: function (v) {
-        return NEEDS.indexOf(v) === -1 ? "Please choose the option closest to what you need." : "";
-      },
-      budget: function (v) {
-        return (v === "" || BUDGETS.indexOf(v) > -1) ? "" : "Please choose one of the listed ranges, or leave it blank.";
-      },
       message: function (v) {
-        if (!v) return "Please describe what you would like to improve.";
-        if (v.length < MSG_MIN) return "Please add a little more detail, at least " + MSG_MIN + " characters, so our first reply can be specific.";
         if (v.length > MSG_MAX) return "Please keep your message under " + MSG_MAX + " characters.";
         return "";
       }
@@ -355,7 +351,6 @@
       return setFieldError(key, rules[key](read(key)));
     }
 
-    /* Validates everything; returns the first invalid input (or null) */
     function validateAll() {
       var first = null;
       KEYS.forEach(function (k) {
@@ -385,21 +380,33 @@
       counter.classList.toggle("is-near", n >= MSG_MAX - 100);
     }
 
-    /* Check on leaving a field, then keep the message fresh while they fix it */
     KEYS.forEach(function (k) {
       var el = inputs[k];
-      el.addEventListener("blur", function () { touched[k] = true; validateField(k); });
-      el.addEventListener((k === "need" || k === "budget") ? "change" : "input", function () {
-        if (touched[k] || el.closest(".field").classList.contains("has-error")) validateField(k);
+      el.addEventListener("blur", function () {
+        touched[k] = true;
+        if (k === "email" || k === "phone") {
+          touched.email = true;
+          touched.phone = true;
+          validateField("email");
+          validateField("phone");
+        } else {
+          validateField(k);
+        }
+      });
+      el.addEventListener("input", function () {
+        if (k === "email" || k === "phone") {
+          if (touched.email || touched.phone ||
+              inputs.email.closest(".field").classList.contains("has-error") ||
+              inputs.phone.closest(".field").classList.contains("has-error")) {
+            validateField("email");
+            validateField("phone");
+          }
+        } else if (touched[k] || el.closest(".field").classList.contains("has-error")) {
+          validateField(k);
+        }
       });
     });
     inputs.message.addEventListener("input", updateCounter);
-
-    /* Optional prefill from ?need=billing (whitelisted, never inserted as HTML) */
-    try {
-      var qNeed = new URLSearchParams(window.location.search).get("need");
-      if (NEEDS.indexOf(qNeed) > -1) inputs.need.value = qNeed;
-    } catch (e) { /* older browser: leave the dropdown blank */ }
 
     function showSuccess() {
       var firstName = read("name").split(" ")[0];
@@ -424,7 +431,6 @@
 
       if (status >= 200 && status < 300 && data.ok) { showSuccess(); return; }
 
-      // Server-side validation caught something the browser let through
       if (status === 422 && data.errors) {
         var first = null;
         KEYS.forEach(function (k) {
@@ -478,21 +484,19 @@
 
     contactForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (submitting) return;            // blocks double-submit
+      if (submitting) return;
       hideAlert();
 
       var firstBad = validateAll();
       if (firstBad) { firstBad.focus(); return; }
 
-      // Honeypot filled: act as if it worked, send nothing
       if (trap && trap.value) { showSuccess(); return; }
 
       send({
         name: read("name"),
         email: read("email"),
+        phone: read("phone"),
         company: read("company"),
-        need: read("need"),
-        budget: read("budget"),
         message: read("message"),
         reference_code: trap ? trap.value : ""
       });

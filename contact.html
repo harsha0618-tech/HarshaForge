@@ -90,7 +90,7 @@
 
             <div class="contact-card" id="contact-form-card">
               <h2 class="contact-card__title" id="form-title">Book a consultation</h2>
-              <p>All fields are required unless marked optional.</p>
+              <p>All fields are required unless marked optional. Please provide at least your email or phone number.</p>
 
               <noscript>
                 <style>#contact-form{display:none;}</style>
@@ -120,13 +120,22 @@
                 </div>
 
                 <div class="field">
-                  <label class="field__label" for="cf-email">Business email</label>
+                  <label class="field__label" for="cf-email">Email <span class="field__optional">(email or phone required)</span></label>
                   <input class="field__input" id="cf-email" name="email" type="email"
                          inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"
-                         maxlength="254" required
+                         maxlength="254"
                          aria-describedby="cf-email-hint cf-email-error">
                   <p class="field__hint" id="cf-email-hint">We reply here. A work address is best, but any inbox you check is fine.</p>
                   <p class="field__error" id="cf-email-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="cf-phone">Phone <span class="field__optional">(email or phone required)</span></label>
+                  <input class="field__input" id="cf-phone" name="phone" type="tel"
+                         inputmode="tel" autocomplete="tel" maxlength="20"
+                         aria-describedby="cf-phone-hint cf-phone-error">
+                  <p class="field__hint" id="cf-phone-hint">We'll call or message you here if that's easier.</p>
+                  <p class="field__error" id="cf-phone-error" aria-live="polite"></p>
                 </div>
 
                 <div class="field">
@@ -138,43 +147,14 @@
                   <p class="field__error" id="cf-company-error" aria-live="polite"></p>
                 </div>
 
-                <div class="field">
-                  <label class="field__label" for="cf-need">What do you need help with?</label>
-                  <select class="field__select" id="cf-need" name="need" required
-                          aria-describedby="cf-need-error">
-                    <option value="" selected disabled>Choose one</option>
-                    <option value="automation">Automate manual processes</option>
-                    <option value="systems">A custom management system</option>
-                    <option value="billing">Billing and inventory automation</option>
-                    <option value="dashboards">Internal tools and dashboards</option>
-                    <option value="other">Something else, or not sure yet</option>
-                  </select>
-                  <p class="field__error" id="cf-need-error" aria-live="polite"></p>
-                </div>
-
                 <div class="field field--full">
-                  <label class="field__label" for="cf-budget">Rough budget <span class="field__optional">(optional)</span></label>
-                  <select class="field__select" id="cf-budget" name="budget"
-                          aria-describedby="cf-budget-hint cf-budget-error">
-                    <option value="" selected>Choose a range</option>
-                    <option value="not-sure">Not sure yet</option>
-                    <option value="under-50k">Under ₹50,000</option>
-                    <option value="50k-150k">₹50,000 to ₹1,50,000</option>
-                    <option value="150k-500k">₹1,50,000 to ₹5,00,000</option>
-                    <option value="500k-plus">Above ₹5,00,000</option>
-                  </select>
-                  <p class="field__hint" id="cf-budget-hint">A rough range helps us suggest a realistic scope. It is not a commitment.</p>
-                  <p class="field__error" id="cf-budget-error" aria-live="polite"></p>
-                </div>
-
-                <div class="field field--full">
-                  <label class="field__label" for="cf-message">What would you like to improve?</label>
-                  <textarea class="field__textarea" id="cf-message" name="message" rows="6"
-                            maxlength="2000" required
+                  <label class="field__label" for="cf-message">Anything on your mind? <span class="field__optional">(optional)</span></label>
+                  <textarea class="field__textarea" id="cf-message" name="message" rows="3"
+                            maxlength="1000"
                             aria-describedby="cf-message-hint cf-message-error"></textarea>
                   <div class="field__meta">
-                    <p class="field__hint" id="cf-message-hint">What takes the most time today, which tools you use, and roughly how many people are involved.</p>
-                    <p class="field__counter" id="cf-message-count" aria-hidden="true">0 / 2000</p>
+                    <p class="field__hint" id="cf-message-hint">Share anything that would help us understand your project.</p>
+                    <p class="field__counter" id="cf-message-count" aria-hidden="true">0 / 1000</p>
                   </div>
                   <p class="field__error" id="cf-message-error" aria-live="polite"></p>
                 </div>
@@ -209,7 +189,7 @@
               <p>
                 Thanks, <span id="cf-success-name">there</span>. Your message is with us.
                 <!-- TODO: only keep "two working days" if you can reliably meet it. -->
-                We reply by email, usually within two working days.
+                We'll get back to you using the contact details you provided, usually within two working days.
               </p>
               <p>If something is time-sensitive, email or call us directly using the details on this page.</p>
               <div class="cluster mt-3">

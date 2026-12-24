@@ -10,9 +10,8 @@ const dotenv = require("dotenv");
 const SITE_ROOT = __dirname;
 dotenv.config({ path: path.join(SITE_ROOT, ".env") });
 
-const NEEDS = ["automation", "systems", "billing", "dashboards", "other"];
-const BUDGETS = ["not-sure", "under-50k", "50k-150k", "150k-500k", "500k-plus"];
 const EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+const PHONE_RE = /^[0-9+()\-\s]{7,20}$/;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT = 5;
 
@@ -141,9 +140,8 @@ function createApp(options) {
 
     const name = readText(body.name);
     const email = readText(body.email);
+    const phone = readText(body.phone);
     const company = readText(body.company);
-    const need = readText(body.need);
-    const budget = readText(body.budget);
     const message = typeof body.message === "string"
       ? body.message.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/\r\n?/g, "\n").normalize("NFC").trim()
       : "";
@@ -151,37 +149,46 @@ function createApp(options) {
 
     if (name.length < 2) errors.name = "Please enter your name using at least 2 characters.";
     else if (name.length > 80) errors.name = "Please keep your name under 80 characters.";
-    if (email.length > 254 || !EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
+    if (!email && !phone) {
+      errors.email = "Please provide your email or phone number so we can reach you.";
+      errors.phone = "Please provide your email or phone number so we can reach you.";
+    } else {
+      if (email && (email.length > 254 || !EMAIL_RE.test(email))) errors.email = "Please enter a valid email address.";
+      if (phone && !PHONE_RE.test(phone)) errors.phone = "Please enter a valid phone number.";
+    }
     if (!company) errors.company = "Please enter your company or business name.";
     else if (company.length > 120) errors.company = "Please keep the company name under 120 characters.";
-    if (NEEDS.indexOf(need) === -1) errors.need = "Please choose the option closest to what you need.";
-    if (budget && BUDGETS.indexOf(budget) === -1) errors.budget = "Please choose one of the listed budget ranges.";
-    if (message.length < 20) errors.message = "Please add a little more detail, at least 20 characters.";
-    else if (message.length > 2000) errors.message = "Please keep your message under 2000 characters.";
+    if (message.length > 2000) errors.message = "Please keep your message under 2000 characters.";
 
     if (Object.keys(errors).length) return res.status(422).json({ ok: false, errors: errors });
     if (!mailer) {
       return res.status(503).json({ ok: false, message: "Email delivery is not configured. Please email us directly." });
     }
 
+    const contactLines = [];
+    if (email) contactLines.push("Email: " + email);
+    if (phone) contactLines.push("Phone: " + phone);
+
     const text = [
+      name + " has booked a consultation.",
+      "",
       "Name: " + name,
-      "Email: " + email,
+      contactLines.join("\n"),
       "Company: " + company,
-      "What they need: " + need,
-      "Budget: " + (budget || "Not provided"),
       "",
       "Message:",
-      message
+      message || "(No additional details provided.)"
     ].join("\n");
 
-    mailer.sendMail({
+    const mailOptions = {
       from: config.MAIL_FROM,
       to: config.MAIL_TO,
-      replyTo: { name: name, address: email },
-      subject: "HarshaForge enquiry from " + name,
+      subject: name + " has booked a consultation",
       text: text
-    }).then(function () {
+    };
+    if (email) mailOptions.replyTo = { name: name, address: email };
+
+    mailer.sendMail(mailOptions).then(function () {
       res.json({ ok: true });
     }).catch(function (error) {
       console.error("Contact email delivery failed:", error.code || error.name || "unknown error");

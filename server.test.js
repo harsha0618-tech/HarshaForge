@@ -10,10 +10,9 @@ const { createApp } = require("./server");
 const validPayload = {
   name: "Harsha User",
   email: "person@example.com",
+  phone: "",
   company: "Example Studio",
-  need: "automation",
-  budget: "",
-  message: "We repeat this task every week and want to simplify the process.",
+  message: "",
   reference_code: ""
 };
 
@@ -55,7 +54,9 @@ test("sends a valid contact enquiry by email", async function () {
     assert.equal(sent.length, 1);
     assert.equal(sent[0].to, "studio@example.com");
     assert.equal(sent[0].replyTo.address, validPayload.email);
-    assert.match(sent[0].text, /We repeat this task every week/);
+    assert.equal(sent[0].subject, "Harsha User has booked a consultation");
+    assert.match(sent[0].text, /^Harsha User has booked a consultation\./);
+    assert.match(sent[0].text, /\(No additional details provided\.\)/);
   });
 });
 
@@ -69,7 +70,7 @@ test("rejects invalid enquiries with field errors", async function () {
     const response = await fetch(baseUrl + "/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...validPayload, email: "not-an-email", message: "short" })
+      body: JSON.stringify({ ...validPayload, email: "not-an-email", message: "x".repeat(2001) })
     });
     const result = await response.json();
 
@@ -77,6 +78,66 @@ test("rejects invalid enquiries with field errors", async function () {
     assert.ok(result.errors.email);
     assert.ok(result.errors.message);
     assert.equal(sendCount, 0);
+  });
+});
+
+test("accepts phone-only enquiries without a reply-to address", async function () {
+  const sent = [];
+  const app = createTestApp({
+    sendMail: async function (message) { sent.push(message); }
+  });
+
+  await withServer(app, async function (baseUrl) {
+    const response = await fetch(baseUrl + "/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validPayload, email: "", phone: "+1 (555) 123-4567" })
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].replyTo, undefined);
+    assert.match(sent[0].text, /Phone: \+1 \(555\) 123-4567/);
+  });
+});
+
+test("requires at least one valid contact method", async function () {
+  let sendCount = 0;
+  const app = createTestApp({
+    sendMail: async function () { sendCount++; }
+  });
+
+  await withServer(app, async function (baseUrl) {
+    const response = await fetch(baseUrl + "/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validPayload, email: "", phone: "" })
+    });
+    const result = await response.json();
+
+    assert.equal(response.status, 422);
+    assert.ok(result.errors.email);
+    assert.ok(result.errors.phone);
+    assert.equal(sendCount, 0);
+  });
+});
+
+test("rejects invalid phone numbers", async function () {
+  const app = createTestApp({
+    sendMail: async function () {}
+  });
+
+  await withServer(app, async function (baseUrl) {
+    const response = await fetch(baseUrl + "/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validPayload, phone: "not a phone" })
+    });
+    const result = await response.json();
+
+    assert.equal(response.status, 422);
+    assert.ok(result.errors.phone);
   });
 });
 
